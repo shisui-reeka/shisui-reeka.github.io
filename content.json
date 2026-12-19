@@ -111,9 +111,15 @@
   },
   {
    "group": "SHOP",
-   "label": "ほしい物リスト",
+   "label": "Amazonほしい物リスト",
    "sub": "プレゼント／励みになります",
    "url": "https://www.amazon.jp/hz/wishlist/ls/1FEWWIE68W5HM?ref_=wl_share"
+  },
+  {
+   "group": "SHOP",
+   "label": "Giptほしい物リスト",
+   "sub": "1部支援からお待ちしてます",
+   "url": "https://gi-pt.com/main/wishlist/fan-view/3a11f335-c7de-2342-83fb-e3eca498034e"
   },
   {
    "group": "OTHER",

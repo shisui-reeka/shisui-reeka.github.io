@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>れーか合体 | 偲睡れーか 研究ノート</title>
+<meta name="description" content="偲睡れーかの公式サイト内ミニゲーム。同じものをくっつけて、進化させよう。">
+<meta name="theme-color" content="#eef1fa">
+<link rel="icon" href="icon.svg?v=4" type="image/svg+xml">
+<style>
+:root{--blue:#8ca9ec;--violet:#8f77c2;--pink:#ff63bd;--paper:#eef1fa;--ink:#2b2f45;--sub:#6b7190;--line:rgba(140,169,236,.38);--line2:rgba(140,169,236,.18);--card:#f8f9fe}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{color:var(--ink);background-color:var(--paper);
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px),linear-gradient(var(--line2) 1px,transparent 1px),linear-gradient(90deg,var(--line2) 1px,transparent 1px);
+  background-size:80px 80px,80px 80px,16px 16px,16px 16px;
+  font-family:"Hiragino Sans","Yu Gothic",YuGothic,Meiryo,sans-serif;line-height:1.7;letter-spacing:.03em;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+.mono{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;letter-spacing:.08em}
+a{color:var(--violet)}
+.top{display:flex;justify-content:space-between;align-items:center;max-width:460px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 14px 6px;font-size:12px}
+.top a{text-decoration:none;color:var(--violet);border:1px solid var(--violet);border-radius:2px;padding:1px 10px;background:rgba(255,255,255,.6)}
+.top .st{color:var(--violet);border:1px solid var(--violet);padding:1px 10px;border-radius:2px;transform:rotate(-2deg);display:inline-block}
+.wrap{max-width:460px;margin:0 auto;padding:0 14px calc(18px + env(safe-area-inset-bottom));display:grid;gap:8px}
+.stat{display:flex;gap:8px}
+.stat div{flex:1;text-align:center;padding:3px 6px 4px;border:1px solid var(--blue);background:rgba(248,249,254,.85)}
+.stat small{display:block;font-size:10px;color:var(--sub);line-height:1.5}
+.stat b{font-size:20px;line-height:1.1;color:var(--ink);font-weight:600}
+.stat .nx{display:flex;flex-direction:column;align-items:center}
+.stat .nx canvas{width:40px;height:30px;display:block}
+.field{position:relative;width:100%;aspect-ratio:320/440;max-height:calc(100dvh - 210px);margin:0 auto;border:1.5px solid var(--blue);box-shadow:4px 4px 0 var(--line);background:rgba(248,249,254,.78);overflow:hidden;touch-action:none}
+.field canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.combo{position:absolute;left:0;right:0;top:40%;text-align:center;pointer-events:none;font-size:24px;font-weight:700;color:var(--pink);text-shadow:0 2px 0 #fff,0 0 10px #fff;opacity:0}
+.combo.on{animation:pp .8s ease-out}
+@keyframes pp{0%{opacity:0;transform:scale(.6)}20%{opacity:1;transform:scale(1.12)}100%{opacity:0;transform:scale(1) translateY(-26px)}}
+.evo{display:flex;align-items:center;justify-content:space-between;gap:1px;padding:5px 6px;border:1px solid var(--blue);background:rgba(248,249,254,.85)}
+.evo i{flex:1 1 0;min-width:0;max-width:9.6%;aspect-ratio:1;display:block;border-radius:50%;position:relative;border:1.5px solid var(--c)}
+.evo i svg,.evo i img{position:absolute;inset:16%;width:68%;height:68%;display:block}
+.evo i img{inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}
+.evo span{flex:none;font-size:9px;color:var(--sub)}
+.ov{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:16px;text-align:center;background:rgba(238,241,250,.92)}
+.ov[hidden]{display:none}
+.ov .en{margin:0;font-size:11px;color:var(--violet);border:1px solid var(--violet);padding:0 10px;border-radius:2px;transform:rotate(-2deg)}
+.ov h1{margin:0;font-size:26px;letter-spacing:.14em;font-weight:600}
+.ov p{margin:0;font-size:13px;color:var(--sub);line-height:1.85}
+.ov p b{color:var(--ink)}
+.ov img.ch{height:96px;width:auto;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.btn{font:inherit;font-size:15px;letter-spacing:.2em;padding:9px 30px;border:1.5px solid var(--violet);background:#fff;color:var(--violet);border-radius:3px;box-shadow:3px 3px 0 var(--line);cursor:pointer;text-decoration:none;display:inline-block;touch-action:manipulation}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
+.btn.sub{font-size:12px;padding:6px 14px;letter-spacing:.1em;border-color:var(--blue);color:var(--sub)}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.ov p.score{margin:0;color:var(--ink);font-size:48px;line-height:1;font-weight:600}
+.ov p.score small{font-size:14px;margin-left:4px;color:var(--sub);font-weight:400}
+.new{font-size:12px;color:#fff;background:var(--pink);padding:1px 10px;border-radius:2px;letter-spacing:.14em}
+.new[hidden]{display:none}
+.rank{font-size:15px;color:var(--violet);letter-spacing:.14em;border-bottom:1px dashed var(--violet)}
+.cr{max-width:460px;margin:0 auto;padding:0 14px 16px;font-size:11px;color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="top"><span class="st mono">TEST&nbsp;No.02</span><a href="./">← 研究ノートへ</a></div>
+<div class="wrap">
+  <div class="stat">
+    <div><small class="mono">SCORE</small><b class="mono" id="sc">0</b></div>
+    <div><small class="mono">BEST</small><b class="mono" id="bs">0</b></div>
+    <div class="nx"><small class="mono">NEXT</small><canvas id="nx" width="80" height="60"></canvas></div>
+  </div>
+  <div class="field" id="field">
+    <canvas id="cv"></canvas>
+    <div class="combo mono" id="combo"></div>
+
+    <div class="ov" id="ov-start">
+      <p class="en mono">MERGE EXPERIMENT</p>
+      <h1>れーか合体</h1>
+      <img class="ch" src="img/chibi13.webp" alt="" width="72" height="96">
+      <p>ゆびで動かして、はなして落とそう。<br><b>同じもの</b>がくっつくと、ひとつ大きく<b>進化</b>。<br>いちばん上の<b>れーか</b>を目指そう。<br>箱がいっぱいになったら おしまい。</p>
+      <div class="evo" id="evo0" style="width:100%"></div>
+      <button class="btn" id="go" type="button">開始</button>
+      <p class="mono" id="best-line"></p>
+    </div>
+
+    <div class="ov" id="ov-end" hidden>
+      <p class="en mono">RESULT</p>
+      <p class="score mono"><span id="e-sc">0</span><small>点</small></p>
+      <span class="new mono" id="e-new" hidden>NEW RECORD</span>
+      <span class="rank" id="e-rank"></span>
+      <p id="e-detail"></p>
+      <button class="btn" id="again" type="button">もう一度</button>
+      <div class="row"><a class="btn sub" id="share" href="#" target="_blank" rel="noopener">Xでポスト</a></div>
+    </div>
+  </div>
+  <div class="evo" id="evo1"></div>
+</div>
+<p class="cr mono">TEST版：ランキングはまだありません<br>Icons: <a href="licenses/tabler-icons-LICENSE.txt">Tabler Icons</a> (MIT License)</p>
+<script src="icons.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+var W=320,H=440,LINE=78,G=1500,REST=.05,DT=1/120,BK='reeka_gattai_best',URL='https://shisui-reeka.github.io/gattai.html';
+// 進化の順番（ちいさい → おおきい）。最後はれーかのミニキャラ
+var NAMES=['cross','bandage','pill','capsule-horizontal','vaccine-bottle','medicine-syrup','vaccine','stethoscope','first-aid-kit',null];
+var R=[14,18,23,28,34,40,47,55,64,76];
+var PTS=[0,2,4,7,11,16,24,36,55,100];
+var FILL=['#fff','#eef1fc','#e3e9fb','#e6defa','#ece0f7','#f7dcee','#ffd3ea','#ffc6e6','#ffe0ef','#fff'];
+var STK =['#8ca9ec','#8ca9ec','#7f95d8','#8f77c2','#8f77c2','#c06aaa','#ff63bd','#ff63bd','#e84aa8','#8f77c2'];
+var MAXLV=NAMES.length-1;
+var face=new Image();face.src='img/mini1.webp';var face2=new Image();face2.src='img/mini2.webp';
+var paths={};
+function iconSrc(n){return (window.ICONS&&window.ICONS[n])||''}
+function pathsOf(n){
+  if(paths[n])return paths[n];
+  var src=iconSrc(n).replace(/\\"/g,'"'),re=/d="([^"]+)"/g,m,out=[];
+  while((m=re.exec(src)))out.push(new Path2D(m[1]));
+  return paths[n]=out;
+}
+function rd(){try{return Math.max(0,Math.floor(+localStorage.getItem(BK)||0))}catch(e){return 0}}
+function wr(v){try{localStorage.setItem(BK,String(v))}catch(e){}}
+
+// 進化の一覧（SVG）
+function evoHtml(){
+  var h='';
+  for(var i=0;i<NAMES.length;i++){
+    var c=STK[i];
+    if(NAMES[i]){h+='<i style="--c:'+c+';background:'+FILL[i]+'"><svg viewBox="0 0 24 24" fill="none" stroke="'+c+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+iconSrc(NAMES[i])+'</svg></i>'}
+    else{h+='<i style="--c:'+c+';background:#fff"><img src="img/mini1.webp" alt="" style="object-fit:contain;border-radius:0"></i>'}
+    if(i<NAMES.length-1)h+='<span>›</span>';
+  }
+  return h;
+}
+$('evo0').innerHTML=evoHtml();$('evo1').innerHTML=evoHtml();
+
+var cv=$('cv'),cx=cv.getContext('2d'),dpr=1;
+function fit(){var r=cv.getBoundingClientRect();dpr=Math.min(window.devicePixelRatio||1,3);cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);cx.setTransform(cv.width/W,0,0,cv.height/H,0,0)}
+window.addEventListener('resize',fit);window.addEventListener('orientationchange',fit);
+
+var cs=[],pops=[],cur=0,nxt=0,px=W/2,score=0,running=false,over=false,cool=0,combo=0,lastMerge=-9,clock=0,idc=0,warnT=0,merges=0,top=0;
+var comboEl=$('combo');
+function rl(){return Math.random()<.5?0:(Math.random()<.6?1:2)}
+function mk(lv,x,y,vx,vy){return {id:++idc,x:x,y:y,vx:vx||0,vy:vy||0,lv:lv,r:R[lv],age:0}}
+function newGame(){
+  cs=[];pops=[];score=0;over=false;running=true;cool=.4;combo=0;clock=0;warnT=0;merges=0;top=0;
+  cur=rl();nxt=rl();px=W/2;setHud();drawNx();
+  $('ov-start').hidden=true;$('ov-end').hidden=true;
+}
+function setHud(){$('sc').textContent=score;$('bs').textContent=Math.max(rd(),score)}
+function drawIcon(ctx,lv,x,y,r){
+  var n=NAMES[lv];
+  if(!n){
+    var im=(Math.floor(clock*1.4)%4===3&&face2.complete&&face2.naturalWidth)?face2:face,k=r*2.1;
+    if(im.complete&&im.naturalWidth)ctx.drawImage(im,x-k/2,y-k/2-r*.06,k,k);
+    return;
+  }
+  var s=r*1.25/24,ps=pathsOf(n);
+  ctx.save();ctx.translate(x-12*s,y-12*s);ctx.scale(s,s);
+  ctx.strokeStyle=STK[lv];ctx.lineWidth=2;ctx.lineCap='round';ctx.lineJoin='round';
+  ps.forEach(function(p){ctx.stroke(p)});ctx.restore();
+}
+function drawBall(ctx,lv,x,y,r,a){
+  ctx.globalAlpha=a==null?1:a;
+  if(lv!==MAXLV){ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fillStyle=FILL[lv];ctx.fill();
+  ctx.lineWidth=2;ctx.strokeStyle=STK[lv];ctx.stroke()}
+  drawIcon(ctx,lv,x,y,r);
+  ctx.globalAlpha=1;
+}
+function drawNx(){
+  var c=$('nx'),g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);
+  var lv=nxt,r=Math.min(24,R[lv]*.9);
+  drawBall(g,lv,c.width/2,c.height/2,r);
+}
+
+function step(dt){
+  var i,j,a,b;
+  for(i=0;i<cs.length;i++){
+    a=cs[i];a.age+=dt;a.vy+=G*dt;a.x+=a.vx*dt;a.y+=a.vy*dt;
+    if(a.x-a.r<2){a.x=a.r+2;a.vx=Math.abs(a.vx)*.2}
+    if(a.x+a.r>W-2){a.x=W-2-a.r;a.vx=-Math.abs(a.vx)*.2}
+    if(a.y+a.r>H-2){a.y=H-2-a.r;a.vy=-a.vy*REST;a.vx*=.985}
+    a.vx*=.9995;
+  }
+  var mg=[];
+  for(var it=0;it<2;it++){
+    for(i=0;i<cs.length;i++){
+      a=cs[i];
+      for(j=i+1;j<cs.length;j++){
+        b=cs[j];
+        var dx=b.x-a.x,dy=b.y-a.y,rr=a.r+b.r,d2=dx*dx+dy*dy;
+        if(d2>=rr*rr||d2===0)continue;
+        if(it===0&&a.lv===b.lv&&a.lv<MAXLV&&!a.dead&&!b.dead){a.dead=b.dead=true;mg.push([a,b]);continue}
+        if(a.dead||b.dead)continue;
+        var d=Math.sqrt(d2),nx=dx/d,ny=dy/d,ov=rr-d,ma=a.r*a.r,mb=b.r*b.r,t=ma+mb;
+        a.x-=nx*ov*mb/t;a.y-=ny*ov*mb/t;b.x+=nx*ov*ma/t;b.y+=ny*ov*ma/t;
+        var rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
+        if(rv<0){var imp=-(1+REST)*rv/(1/ma+1/mb);a.vx-=imp/ma*nx;a.vy-=imp/ma*ny;b.vx+=imp/mb*nx;b.vy+=imp/mb*ny;
+          var tx=-ny,ty=nx,tv=(b.vx-a.vx)*tx+(b.vy-a.vy)*ty,f=tv*.05;
+          a.vx+=f*tx;a.vy+=f*ty;b.vx-=f*tx;b.vy-=f*ty}
+      }
+    }
+  }
+  if(mg.length){
+    cs=cs.filter(function(c){return !c.dead});
+    mg.forEach(function(p){
+      var a=p[0],b=p[1],lv=a.lv+1;
+      var n=mk(lv,(a.x+b.x)/2,(a.y+b.y)/2,(a.vx+b.vx)/2,(a.vy+b.vy)/2);n.age=1;n.grow=.25;
+      cs.push(n);merges++;
+      if(clock-lastMerge<.9)combo++;else combo=1;lastMerge=clock;
+      score+=PTS[lv]*Math.max(1,combo);top=Math.max(top,lv);
+      pops.push({x:n.x,y:n.y,r:n.r,t:0,c:STK[lv]});
+      if(combo>=2){comboEl.textContent=combo+' COMBO';comboEl.classList.remove('on');void comboEl.offsetWidth;comboEl.classList.add('on')}
+      setHud();
+      if(lv===MAXLV){comboEl.textContent='れーか誕生';comboEl.classList.remove('on');void comboEl.offsetWidth;comboEl.classList.add('on')}
+    });
+  }
+}
+function update(dt){
+  clock+=dt;
+  if(cool>0)cool-=dt;
+  if(running&&!over){
+    var acc=dt;
+    while(acc>1e-9){var h=Math.min(DT,acc);step(h);acc-=h}
+    // 箱があふれたか
+    var danger=false;
+    cs.forEach(function(c){if(c.age>1.2&&c.y-c.r<LINE&&Math.abs(c.vy)<60)danger=true});
+    warnT=danger?warnT+dt:Math.max(0,warnT-dt*2);
+    if(warnT>1.8)finish();
+  }
+  pops.forEach(function(p){p.t+=dt});pops=pops.filter(function(p){return p.t<.5});
+  cs.forEach(function(c){if(c.grow>0)c.grow=Math.max(0,c.grow-dt)});
+}
+function grid(){
+  cx.strokeStyle='rgba(140,169,236,.16)';cx.lineWidth=1;cx.beginPath();
+  for(var x=0;x<=W;x+=16){cx.moveTo(x+.5,0);cx.lineTo(x+.5,H)}
+  for(var y=0;y<=H;y+=16){cx.moveTo(0,y+.5);cx.lineTo(W,y+.5)}
+  cx.stroke();
+  cx.strokeStyle='rgba(140,169,236,.3)';cx.beginPath();
+  for(var X=0;X<=W;X+=80){cx.moveTo(X+.5,0);cx.lineTo(X+.5,H)}
+  for(var Y=0;Y<=H;Y+=80){cx.moveTo(0,Y+.5);cx.lineTo(W,Y+.5)}
+  cx.stroke();
+}
+function draw(){
+  cx.clearRect(0,0,W,H);grid();
+  // あふれライン
+  cx.save();cx.setLineDash([6,5]);cx.lineWidth=1.5;
+  cx.strokeStyle=warnT>0?'rgba(255,99,189,'+(.5+.5*Math.sin(clock*12))+')':'rgba(143,119,194,.55)';
+  cx.beginPath();cx.moveTo(0,LINE);cx.lineTo(W,LINE);cx.stroke();cx.restore();
+  cs.forEach(function(c){
+    var k=c.grow>0?1-c.grow*1.2:1,r=c.r*(c.grow>0?Math.max(.6,k):1);
+    drawBall(cx,c.lv,c.x,c.y,r);
+  });
+  pops.forEach(function(p){var k=p.t/.5;cx.globalAlpha=1-k;cx.lineWidth=3;cx.strokeStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,p.r*(1+k*.6),0,6.283);cx.stroke();cx.globalAlpha=1});
+  if(running&&!over){
+    var r=R[cur],x=Math.max(r+2,Math.min(W-r-2,px));
+    cx.save();cx.setLineDash([3,5]);cx.strokeStyle='rgba(143,119,194,.45)';cx.lineWidth=1;cx.beginPath();cx.moveTo(x,34+r);cx.lineTo(x,H);cx.stroke();cx.restore();
+    drawBall(cx,cur,x,28,r,cool>0?.45:1);
+  }
+}
+var last=0;
+function loop(t){var dt=Math.min(.05,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(loop)}
+function drop(){
+  if(!running||over||cool>0)return;
+  var r=R[cur],x=Math.max(r+2,Math.min(W-r-2,px));
+  cs.push(mk(cur,x,28,0,0));
+  cur=nxt;nxt=rl();drawNx();cool=.55;
+}
+function grade(){
+  if(top>=9)return '特効薬級';if(top>=8)return '良薬級';if(top>=6)return '常備薬級';if(top>=4)return '経過観察';return '要安静';
+}
+function finish(){
+  over=true;running=false;
+  var b=rd(),isNew=score>b&&score>0;if(isNew)wr(score);
+  $('e-sc').textContent=score;$('e-new').hidden=!isNew;$('e-rank').textContent=grade();
+  $('e-detail').textContent='合体 '+merges+'回 ／ 最大 '+(top+1)+'段階'+(rd()>0?' ／ ベスト '+rd():'');
+  $('share').href='https://twitter.com/intent/tweet?text='+encodeURIComponent('れーか合体で '+score+'点！（'+grade()+'）\n'+URL);
+  $('ov-end').hidden=false;setHud();
+}
+function pos(e){var r=cv.getBoundingClientRect();px=(e.clientX-r.left)/r.width*W}
+var down=false;
+$('field').addEventListener('pointerdown',function(e){if(e.target.closest&&e.target.closest('.ov'))return;down=true;pos(e);try{$('field').setPointerCapture(e.pointerId)}catch(_){}});
+$('field').addEventListener('pointermove',function(e){if(down||e.pointerType==='mouse')pos(e)});
+$('field').addEventListener('pointerup',function(e){if(!down)return;down=false;pos(e);drop()});
+$('field').addEventListener('pointercancel',function(){down=false});
+$('go').addEventListener('click',newGame);$('again').addEventListener('click',newGame);
+$('best-line').textContent=rd()>0?'ベスト '+rd()+'点':'';
+if(/[?&]debug/.test(location.search)){window.__g={cs:function(){return cs},drop:function(x){px=x;cool=0;drop()},st:function(){return {score:score,over:over,merges:merges,top:top}}}}
+fit();setHud();drawNx();requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

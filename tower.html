@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>れーかタワー | 偲睡れーか 研究ノート</title>
+<meta name="description" content="偲睡れーかの公式サイト内ミニゲーム。タップでブロックを落として、高く積み上げよう。">
+<meta name="theme-color" content="#eef1fa">
+<link rel="icon" href="icon.svg?v=4" type="image/svg+xml">
+<style>
+:root{--blue:#8ca9ec;--violet:#8f77c2;--pink:#ff63bd;--paper:#eef1fa;--ink:#2b2f45;--sub:#6b7190;--line:rgba(140,169,236,.38);--line2:rgba(140,169,236,.18);--card:#f8f9fe}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{color:var(--ink);background-color:var(--paper);
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px),linear-gradient(var(--line2) 1px,transparent 1px),linear-gradient(90deg,var(--line2) 1px,transparent 1px);
+  background-size:80px 80px,80px 80px,16px 16px,16px 16px;
+  font-family:"Hiragino Sans","Yu Gothic",YuGothic,Meiryo,sans-serif;line-height:1.7;letter-spacing:.03em;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+.mono{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;letter-spacing:.08em}
+a{color:var(--violet)}
+.top{display:flex;justify-content:space-between;align-items:center;max-width:460px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 14px 6px;font-size:12px}
+.top a{text-decoration:none;color:var(--violet);border:1px solid var(--violet);border-radius:2px;padding:1px 10px;background:rgba(255,255,255,.6)}
+.top .st{color:var(--violet);border:1px solid var(--violet);padding:1px 10px;border-radius:2px;transform:rotate(-2deg);display:inline-block}
+.stage{position:relative;max-width:460px;margin:0 auto;padding:0 14px calc(14px + env(safe-area-inset-bottom))}
+.board{position:relative;width:100%;aspect-ratio:360/560;max-height:calc(100dvh - 120px);margin:0 auto;border:1.5px solid var(--blue);box-shadow:4px 4px 0 var(--line);background:rgba(248,249,254,.78);overflow:hidden;touch-action:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;left:10px;top:8px;z-index:3;pointer-events:none}
+.hud small{display:block;font-size:10px;color:var(--sub)}
+.hud b{font-size:34px;line-height:1;color:var(--ink);font-weight:600}
+.hud b i{font-size:13px;font-style:normal;margin-left:3px;color:var(--sub);font-weight:400}
+.hud2{position:absolute;right:10px;top:8px;z-index:3;pointer-events:none;text-align:right}
+.hud2 small{display:block;font-size:10px;color:var(--sub)}
+.hud2 b{font-size:18px;color:var(--violet);font-weight:600}
+.combo{position:absolute;left:0;right:0;top:34%;text-align:center;z-index:3;pointer-events:none;font-size:26px;font-weight:700;color:var(--pink);text-shadow:0 2px 0 #fff,0 0 10px #fff;opacity:0}
+.combo.on{animation:pp .8s ease-out}
+@keyframes pp{0%{opacity:0;transform:scale(.6)}20%{opacity:1;transform:scale(1.12)}100%{opacity:0;transform:scale(1) translateY(-26px)}}
+.hint{position:absolute;left:0;right:0;top:58px;text-align:center;z-index:3;pointer-events:none;font-size:13px;color:var(--sub)}
+.ov{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;text-align:center;background:rgba(238,241,250,.9)}
+.ov[hidden]{display:none}
+.ov .en{margin:0;font-size:11px;color:var(--violet);border:1px solid var(--violet);padding:0 10px;border-radius:2px;transform:rotate(-2deg)}
+.ov h1{margin:0;font-size:28px;letter-spacing:.14em;font-weight:600}
+.ov p{margin:0;font-size:13px;color:var(--sub);line-height:1.9}
+.ov p b{color:var(--ink)}
+.ov img{height:120px;width:auto;filter:drop-shadow(0 4px 6px rgba(143,119,194,.3));animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.btn{font:inherit;font-size:15px;letter-spacing:.2em;padding:9px 30px;border:1.5px solid var(--violet);background:#fff;color:var(--violet);border-radius:3px;box-shadow:3px 3px 0 var(--line);cursor:pointer;text-decoration:none;display:inline-block;touch-action:manipulation}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
+.btn.sub{font-size:12px;padding:6px 14px;letter-spacing:.1em;border-color:var(--blue);color:var(--sub)}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.ov p.score{margin:0;color:var(--ink);font-size:54px;line-height:1;font-weight:600}
+.ov p.score small{font-size:14px;margin-left:4px;color:var(--sub);font-weight:400}
+.new{font-size:12px;color:#fff;background:var(--pink);padding:1px 10px;border-radius:2px;letter-spacing:.14em}
+.new[hidden]{display:none}
+.rank{font-size:15px;color:var(--violet);letter-spacing:.14em;border-bottom:1px dashed var(--violet)}
+.cr{max-width:460px;margin:8px auto 0;padding:0 14px;font-size:11px;color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="top"><span class="st mono">TEST&nbsp;No.01</span><a href="./">← 研究ノートへ</a></div>
+<div class="stage">
+  <div class="board" id="board">
+    <canvas id="cv"></canvas>
+    <div class="hud"><small class="mono">HEIGHT</small><b class="mono"><span id="h">0</span><i>段</i></b></div>
+    <div class="hud2"><small class="mono">BEST</small><b class="mono" id="bs">0</b></div>
+    <div class="combo mono" id="combo"></div>
+    <p class="hint" id="hint" hidden>タップでカルテを落とす</p>
+
+    <div class="ov" id="ov-start">
+      <p class="en mono">TOWER EXPERIMENT</p>
+      <h1>れーかタワー</h1>
+      <img src="img/chibi7.webp" alt="" width="90" height="120">
+      <p>れーかが運ぶ<b>カルテ</b>を、<b>タップ</b>で落として積もう。<br>はみ出した分は<b>切れて</b>しまいます。<br>ぴったり重ねると<b>PERFECT</b>。<br>幅は戻らないので、高いほど難しい。</p>
+      <button class="btn" id="go" type="button">開始</button>
+      <p class="mono" id="best-line"></p>
+    </div>
+
+    <div class="ov" id="ov-end" hidden>
+      <p class="en mono">RESULT</p>
+      <p class="score mono"><span id="e-h">0</span><small>段</small></p>
+      <span class="new mono" id="e-new" hidden>NEW RECORD</span>
+      <span class="rank" id="e-rank"></span>
+      <p id="e-detail"></p>
+      <button class="btn" id="again" type="button">もう一度</button>
+      <div class="row"><a class="btn sub" id="share" href="#" target="_blank" rel="noopener">Xでポスト</a></div>
+    </div>
+  </div>
+</div>
+<script src="icons.js"></script>
+<script>
+(function(){
+'use strict';
+var W=360,H=560,BH=38,INIT_W=190,GROUND=H-58,BK='reeka_tower_best',URL='https://shisui-reeka.github.io/tower.html';
+var cv=document.getElementById('cv'),ctx=cv.getContext('2d'),$=function(i){return document.getElementById(i)};
+var IM={walk:new Image(),happy:new Image(),sleep:new Image(),face:new Image()};IM.face.src='img/chibi12.webp';
+IM.walk.src='img/chibi7.webp';IM.happy.src='img/chibi8.webp';IM.sleep.src='img/chibi9.webp';
+// ブロックの色：サイトの配色（水色・すみれ・ピンク・うす紫）
+var COL=[['#c9d8fa','#8ca9ec'],['#dccff2','#8f77c2'],['#ffc6e6','#ff63bd'],['#e3e9fb','#7f95d8']];
+function rd(){try{return Math.max(0,Math.floor(+localStorage.getItem(BK)||0))}catch(e){return 0}}
+function wr(v){try{localStorage.setItem(BK,String(v))}catch(e){}}
+function fit(){var r=cv.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,3);cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0)}
+window.addEventListener('resize',fit);window.addEventListener('orientationchange',fit);
+var S,raf=0,last=0;
+function reset(){
+  S={run:false,over:false,done:false,blocks:[{x:(W-INIT_W)/2,w:INIT_W,c:0,k:0,ow:INIT_W,o:0}],cur:null,cuts:[],fx:[],cam:0,camT:0,combo:0,perfect:0,el:0,hop:0,fall:null,endT:0,dir:1};
+  spawn();setHud();
+}
+function top(){return S.blocks[S.blocks.length-1]}
+function spawn(){
+  var t=top(),n=S.blocks.length;
+  S.dir=(n%2)?1:-1;
+  S.cur={x:S.dir>0?-t.w*.6:W-t.w*.4,w:t.w,c:n%COL.length,k:n,ow:t.w,o:0,v:Math.min(120+n*7,330)};
+}
+function blockY(i){return GROUND-(i+1)*BH}
+function sy(wy){return wy+S.cam}
+function height(){return S.blocks.length-1}
+function setHud(){$('h').textContent=height();$('bs').textContent=Math.max(rd(),0)}
+var comboEl=$('combo');
+function setCombo(){if(S.combo>=2){comboEl.textContent=S.combo+' COMBO';comboEl.classList.remove('on');void comboEl.offsetWidth;comboEl.classList.add('on')}}
+function pop(x,wy,text,col){S.fx.push({k:'t',x:x,wy:wy,t:0,text:text,col:col})}
+function burst(x,wy,n){for(var i=0;i<n;i++){var a=Math.random()*6.28,sp=50+Math.random()*110;S.fx.push({k:'p',x:x,wy:wy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-50,t:0,life:.5+Math.random()*.3,r:2+Math.random()*2.5,col:['#8ca9ec','#8f77c2','#ff63bd','#fff'][i%4]})}}
+function off(c,nx){return c.o+(nx-c.x)}
+function drop(){
+  if(!S.run||S.over)return;
+  var t=top(),c=S.cur,n=S.blocks.length;
+  var l=Math.max(c.x,t.x),r=Math.min(c.x+c.w,t.x+t.w),ov=r-l;
+  if(ov<=2){
+    S.over=true;S.run=false;
+    S.fall={x:c.x,w:c.w,c:c.c,k:c.k,ow:c.ow,o:c.o,y:blockY(n),vy:0,rot:0,vr:(c.x<t.x?-1:1)*2.4};S.endT=0;
+    if(navigator.vibrate){try{navigator.vibrate([30,30,30])}catch(e){}}
+    return;
+  }
+  var perfect=Math.abs(c.x-t.x)<=5,nb;
+  if(perfect){
+    S.combo++;S.perfect++;
+    nb={x:t.x,w:t.w,c:c.c,k:c.k,ow:c.ow,o:off(c,t.x)};
+    pop(W/2,blockY(n)-30,S.combo>=2?'PERFECT x'+S.combo:'PERFECT',  '#ff63bd');
+    burst(nb.x+nb.w/2,blockY(n)+BH/2,14);
+    S.hop=1;
+    if(navigator.vibrate){try{navigator.vibrate(10)}catch(e){}}
+  }else{
+    S.combo=0;
+    nb={x:l,w:ov,c:c.c,k:c.k,ow:c.ow,o:off(c,l)};
+    var cutW=c.w-ov,cx=c.x<t.x?c.x:r;
+    S.cuts.push({x:cx,w:cutW,c:c.c,k:c.k,ow:c.ow,o:off(c,cx),y:blockY(n),vy:0,rot:0,vr:(c.x<t.x?-1:1)*1.6});
+  }
+  S.blocks.push(nb);
+  S.camT=Math.max(0,S.blocks.length*BH-(GROUND-H*.5));
+  setHud();setCombo();spawn();
+}
+function update(dt){
+  S.el+=dt;
+  S.cam+=(S.camT-S.cam)*(1-Math.exp(-6*dt));
+  S.hop=Math.max(0,S.hop-dt*3.2);
+  if(S.run){
+    var c=S.cur;c.x+=S.dir*c.v*dt;
+    if(c.x+c.w>W-4+c.w*.5){c.x=W-4-c.w*.5;S.dir=-1}
+    if(c.x<4-c.w*.5){c.x=4-c.w*.5;S.dir=1}
+  }
+  S.cuts.forEach(function(p){p.vy+=900*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt});
+  S.cuts=S.cuts.filter(function(p){return p.y<GROUND+900});
+  S.fx.forEach(function(f){f.t+=dt;if(f.k==='p'){f.x+=f.vx*dt;f.wy+=f.vy*dt;f.vy+=280*dt}else{f.wy-=34*dt}});
+  S.fx=S.fx.filter(function(f){return f.t<(f.k==='p'?f.life:.9)});
+  if(S.over){
+    S.endT+=dt;var f=S.fall;f.vy+=900*dt;f.y+=f.vy*dt;f.rot+=f.vr*dt;
+    if(S.endT>1.1&&!S.done)finish();
+  }
+}
+var P2=null;
+function crossPath(){
+  if(P2)return P2;
+  var src=(window.ICONS&&window.ICONS['cross'])||'',re=/d="([^"]+)"/g,m,out=[];
+  src=src.replace(/\\"/g,'"');
+  while((m=re.exec(src)))out.push(new Path2D(m[1]));
+  return P2=out;
+}
+function drawBlock(b,y,a){
+  var c=COL[b.c%COL.length],ox=b.x-b.o,no=('0'+((b.k%99)+1)).slice(-2);
+  ctx.globalAlpha=a==null?1:a;
+  ctx.save();
+  ctx.beginPath();ctx.rect(b.x,y,b.w,BH);ctx.clip();
+  // カルテ用紙
+  ctx.fillStyle='#fff';ctx.fillRect(b.x,y,b.w,BH);
+  ctx.fillStyle=c[0];ctx.fillRect(b.x,y,b.w,13);                       // 見出し帯
+  ctx.fillStyle=c[1];ctx.fillRect(b.x,y+13,b.w,1.5);
+  ctx.fillStyle='#2b2f45';ctx.font='700 9px ui-monospace,Menlo,Consolas,monospace';ctx.textBaseline='middle';ctx.textAlign='left';
+  ctx.fillText('CHART No.'+no,ox+7,y+7.5);
+  // 罫線（記入欄）
+  ctx.strokeStyle='rgba(140,169,236,.55)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(ox+7,y+25.5);ctx.lineTo(ox+b.o+b.w,y+25.5);ctx.moveTo(ox+7,y+32.5);ctx.lineTo(ox+b.o+b.w,y+32.5);ctx.stroke();
+  // 十字マーク（サイトのアイコン）
+  var cp=crossPath();
+  if(cp.length){ctx.save();ctx.translate(ox+(b.ow||b.w)-21,y+1.5);ctx.scale(10/24,10/24);ctx.fillStyle=c[1];cp.forEach(function(pp){ctx.fill(pp)});ctx.restore()}
+  ctx.restore();
+  ctx.lineWidth=1.5;ctx.strokeStyle=c[1];ctx.strokeRect(b.x+.75,y+.75,b.w-1.5,BH-1.5);
+  ctx.globalAlpha=1;
+}
+function grid(){
+  // 方眼紙のスクロール
+  var off=(S.cam*0.6)%16;
+  ctx.strokeStyle='rgba(140,169,236,.16)';ctx.lineWidth=1;
+  ctx.beginPath();
+  for(var x=0;x<=W;x+=16){ctx.moveTo(x+.5,0);ctx.lineTo(x+.5,H)}
+  for(var y=off-16;y<=H;y+=16){ctx.moveTo(0,y+.5);ctx.lineTo(W,y+.5)}
+  ctx.stroke();
+  ctx.strokeStyle='rgba(140,169,236,.3)';
+  ctx.beginPath();
+  for(var X=0;X<=W;X+=80){ctx.moveTo(X+.5,0);ctx.lineTo(X+.5,H)}
+  var o2=(S.cam*0.6)%80;
+  for(var Y=o2-80;Y<=H;Y+=80){ctx.moveTo(0,Y+.5);ctx.lineTo(W,Y+.5)}
+  ctx.stroke();
+}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  grid();
+  var gy=sy(GROUND);
+  if(gy<H+40){
+    ctx.fillStyle='rgba(143,119,194,.14)';ctx.fillRect(40,gy,W-80,10);
+    ctx.strokeStyle='#8f77c2';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(40,gy+.5);ctx.lineTo(W-40,gy+.5);ctx.stroke();
+  }
+  S.blocks.forEach(function(b,i){var y=sy(blockY(i));if(y>-BH&&y<H+BH)drawBlock(b,y)});
+  S.cuts.forEach(function(p){
+    ctx.save();ctx.translate(p.x+p.w/2,sy(p.y)+BH/2);ctx.rotate(p.rot);ctx.translate(-(p.x+p.w/2),-(sy(p.y)+BH/2));
+    drawBlock({x:p.x,w:p.w,c:p.c,k:p.k,ow:p.ow,o:p.o},sy(p.y),.95);ctx.restore();
+  });
+  var chH=64,chW=chH*519/700;
+  if(S.cur&&!S.over){
+    var cb=S.cur,cy=sy(blockY(S.blocks.length));
+    drawBlock(cb,cy);
+    var hop=Math.sin(S.hop*Math.PI)*14;
+    var im=S.hop>0?IM.happy:IM.walk;
+    ctx.drawImage(im,cb.x+cb.w/2-chW/2,cy-chH+6-hop,chW,chH);
+  }
+  if(S.fall){
+    var f=S.fall,fy=sy(f.y);
+    ctx.save();ctx.translate(f.x+f.w/2,fy+BH/2);ctx.rotate(f.rot);ctx.translate(-(f.x+f.w/2),-(fy+BH/2));
+    drawBlock({x:f.x,w:f.w,c:f.c,k:f.k,ow:f.ow,o:f.o},fy);ctx.drawImage(IM.sleep,f.x+f.w/2-chW/2,fy-chH+6,chW,chH);ctx.restore();
+  }
+  S.fx.forEach(function(f){
+    var y=sy(f.wy);
+    if(f.k==='p'){ctx.globalAlpha=Math.max(0,1-f.t/f.life);ctx.fillStyle=f.col;ctx.beginPath();ctx.arc(f.x,y,f.r,0,6.28);ctx.fill();ctx.globalAlpha=1}
+    else{ctx.globalAlpha=Math.max(0,1-f.t/.9);ctx.font='700 18px ui-monospace,Menlo,Consolas,sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#fff';ctx.strokeText(f.text,f.x,y);ctx.fillStyle=f.col;ctx.fillText(f.text,f.x,y);ctx.globalAlpha=1}
+  });
+}
+function loop(t){
+  var dt=Math.min(.05,(t-last)/1000||0);last=t;
+  update(dt);draw();raf=requestAnimationFrame(loop);
+}
+function grade(h){
+  if(h>=40)return '特効薬級';if(h>=28)return '良薬級';if(h>=18)return '常備薬級';if(h>=9)return '経過観察';return '要安静';
+}
+function finish(){
+  S.done=true;
+  var h=height(),b=rd(),isNew=h>b&&h>0;
+  if(isNew)wr(h);
+  $('e-h').textContent=h;
+  $('e-new').hidden=!isNew;
+  $('e-rank').textContent=grade(h);
+  $('e-detail').textContent='PERFECT '+S.perfect+'回'+(rd()>0?' ／ ベスト '+rd()+'段':'');
+  var tx=encodeURIComponent('れーかタワーで '+h+'段 積みました！（'+grade(h)+'）\n'+URL);
+  $('share').href='https://twitter.com/intent/tweet?text='+tx;
+  $('ov-end').hidden=false;$('hint').hidden=true;setHud();
+}
+function start(){
+  reset();S.run=true;
+  $('ov-start').hidden=true;$('ov-end').hidden=true;$('hint').hidden=false;
+  comboEl.classList.remove('on');
+}
+function tap(e){
+  if(e&&e.target&&e.target.closest&&e.target.closest('.ov'))return;
+  if(e&&e.cancelable)e.preventDefault();
+  drop();
+}
+$('board').addEventListener('pointerdown',tap);
+document.addEventListener('keydown',function(e){if(e.code==='Space'){e.preventDefault();if(S.run)drop()}});
+$('go').addEventListener('click',start);
+$('again').addEventListener('click',start);
+$('best-line').textContent=rd()>0?'ベスト '+rd()+'段':'';
+if(/[?&]debug/.test(location.search)){window.__g={S:function(){return S},drop:drop}}
+fit();reset();
+last=performance.now();raf=requestAnimationFrame(loop);
+})();
+</script>
+<p class="cr mono">TEST版：ランキングはまだありません<br>Icons: <a href="licenses/tabler-icons-LICENSE.txt">Tabler Icons</a> (MIT License)</p>
+</body>
+</html>

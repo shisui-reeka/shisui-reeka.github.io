@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ランキング | 偲睡れーか 研究ノート</title>
+<meta name="description" content="偲睡れーかの公式サイトのゲーム、れーかの調合室とれーかタワーのベスト記録ランキング。上位30人を表示します。">
+<meta name="theme-color" content="#eef1fa">
+<link rel="icon" href="icon.svg?v=4" type="image/svg+xml">
+<style>
+:root{--blue:#8ca9ec;--violet:#8f77c2;--pink:#ff63bd;--paper:#eef1fa;--ink:#2b2f45;--sub:#6b7190;--line:rgba(140,169,236,.38);--line2:rgba(140,169,236,.18)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{color:var(--ink);background-color:var(--paper);
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px),linear-gradient(var(--line2) 1px,transparent 1px),linear-gradient(90deg,var(--line2) 1px,transparent 1px);
+  background-size:80px 80px,80px 80px,16px 16px,16px 16px;
+  font-family:"Hiragino Sans","Yu Gothic",YuGothic,Meiryo,sans-serif;line-height:1.7;letter-spacing:.03em}
+.mono{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;letter-spacing:.08em}
+a{color:var(--violet)}
+.top{display:flex;justify-content:space-between;align-items:center;max-width:460px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 14px 6px;font-size:12px}
+.top a{text-decoration:none;color:var(--violet);border:1px solid var(--violet);border-radius:2px;padding:1px 10px;background:rgba(255,255,255,.6)}
+.top .st{color:var(--violet);border:1px solid var(--violet);padding:1px 10px;border-radius:2px;transform:rotate(-2deg);display:inline-block}
+.wrap{max-width:460px;margin:0 auto;padding:0 14px calc(24px + env(safe-area-inset-bottom));display:grid;gap:12px}
+h1{margin:6px 0 0;font-size:22px;font-weight:600;letter-spacing:.14em}
+.lead{margin:0;font-size:13px;color:var(--sub)}
+.tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.tab{font:inherit;font-size:14px;padding:8px 4px;border:1.5px solid var(--blue);background:rgba(248,249,254,.85);color:var(--sub);border-radius:3px;cursor:pointer;line-height:1.4}
+.tab[aria-selected="true"]{background:var(--violet);border-color:var(--violet);color:#fff;box-shadow:3px 3px 0 var(--line)}
+.rk{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rk li{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:8px;padding:8px 12px;background:rgba(248,249,254,.9);border:1px solid var(--blue);font-size:14px}
+.rk li.t1{border-color:var(--pink);box-shadow:3px 3px 0 rgba(255,99,189,.25)}
+.rk li.is-me{background:#fff1f9;border-color:var(--pink)}
+.rk__n{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:16px;color:var(--violet);text-align:center}
+.rk__nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk__v{white-space:nowrap;font-weight:600;color:var(--violet)}
+.rk__me{padding:8px 12px;border:1px dashed var(--pink);background:rgba(255,255,255,.7);font-size:13px;text-align:center}
+.rk__e{padding:18px 8px;text-align:center;font-size:13px;color:var(--sub)}
+.nm{display:grid;gap:6px;padding:10px 12px;border:1px solid var(--blue);background:rgba(248,249,254,.85)}
+.nm label{font-size:13px;color:var(--sub)}
+.nm__r{display:flex;gap:8px;min-width:0}
+.nm input{flex:1 1 0;width:0;min-width:0;padding:8px 10px;border:1.5px solid var(--blue);border-radius:3px;background:#fff;font:inherit;font-size:16px;color:var(--ink)}
+.btn{flex:none;font:inherit;font-size:14px;padding:8px 16px;border:1.5px solid var(--violet);background:#fff;color:var(--violet);border-radius:3px;box-shadow:3px 3px 0 var(--line);cursor:pointer;white-space:nowrap}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
+.nm__s{font-size:12px;color:var(--sub);min-height:1.6em}
+.nm__s.ok{color:#3c9a6e}
+.cr{font-size:11px;color:var(--sub);text-align:center}
+</style>
+</head>
+<body>
+<div class="top"><span class="st mono">RANKING</span><a href="./">← 研究ノートへ</a></div>
+<div class="wrap">
+  <h1>ランキング</h1>
+  <p class="lead">みんなのベスト記録の上位30人です。ゲームでベストを更新すると、自動で載ります。</p>
+  <div class="tabs" role="tablist" id="tabs">
+    <button class="tab" type="button" role="tab" data-g="gattai" aria-selected="true">れーかの調合室</button>
+    <button class="tab" type="button" role="tab" data-g="tower" aria-selected="false">れーかタワー</button>
+  </div>
+  <div id="list"></div>
+  <div class="nm">
+    <label for="nmi">ランキングに出す名前(12文字まで)</label>
+    <div class="nm__r"><input id="nmi" type="text" maxlength="12" placeholder="名無しの患者さん" autocomplete="off"><button class="btn" id="nms" type="button">決める</button></div>
+    <div class="nm__s" id="nmm"></div>
+  </div>
+  <p class="cr mono"><a href="gattai.html">れーかの調合室</a> ・ <a href="tower.html">れーかタワー</a></p>
+</div>
+<script src="rank.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},cur='gattai';
+var UNIT={gattai:'点',tower:'段'};
+function esc(t){var d=document.createElement('div');d.textContent=t;return d.innerHTML}
+function render(res){
+  var el=$('list');
+  if(!res||!res.top||!res.top.length){el.innerHTML='<p class="rk__e">まだ記録がありません。<br>最初の1人になってみてください。</p>';return}
+  var h='<ul class="rk">'+res.top.map(function(x){
+    return '<li class="'+(x.r===1?'t1 ':'')+(x.me?'is-me':'')+'"><span class="rk__n">'+x.r+'</span><span class="rk__nm">'+esc(x.name||'名無しの患者さん')+(x.me?'(あなた)':'')+'</span><span class="rk__v">'+x.v+UNIT[cur]+'</span></li>'}).join('')+'</ul>';
+  if(res.me&&res.me.r>30)h+='<p class="rk__me" style="margin-top:8px">あなたは '+res.me.r+'位/'+res.total+'人中(ベスト '+res.me.v+UNIT[cur]+')</p>';
+  else if(res.me)h+='<p class="rk__me" style="margin-top:8px">あなたは '+res.me.r+'位/'+res.total+'人中です</p>';
+  el.innerHTML=h;
+}
+function load(){
+  $('list').innerHTML='<p class="rk__e">読み込み中…</p>';
+  var g=cur;
+  RKR.get(g).then(function(r){if(g===cur)render(r)}).catch(function(){if(g===cur)$('list').innerHTML='<p class="rk__e">うまく読み込めませんでした。<br>もういちど開いてみてください。</p>'});
+}
+document.querySelectorAll('.tab').forEach(function(b){b.addEventListener('click',function(){
+  cur=b.dataset.g;document.querySelectorAll('.tab').forEach(function(t){t.setAttribute('aria-selected',t===b?'true':'false')});load()})});
+$('nmi').value=RKR.name();
+$('nms').addEventListener('click',function(){
+  var v=$('nmi').value;$('nmm').className='nm__s';$('nmm').textContent='保存中…';
+  RKR.setName(v).then(function(){$('nmm').className='nm__s ok';$('nmm').textContent='名前を決めました。';load()}).catch(function(){$('nmm').textContent='うまく保存できませんでした。'});
+});
+RKR.syncAll();
+setTimeout(load,400);
+})();
+</script>
+</body>
+</html>

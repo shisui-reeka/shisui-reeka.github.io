@@ -52,6 +52,7 @@ a{color:var(--violet)}
 .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .ov p.score{margin:0;color:var(--ink);font-size:48px;line-height:1;font-weight:600}
 .ov p.score small{font-size:14px;margin-left:4px;color:var(--sub);font-weight:400}
+.ov p.rkn{font-size:13px;color:var(--ink);letter-spacing:.06em}.rkn a{color:var(--violet)}
 .new{font-size:12px;color:#fff;background:var(--pink);padding:1px 10px;border-radius:2px;letter-spacing:.14em}
 .new[hidden]{display:none}
 .rank{font-size:15px;color:var(--violet);letter-spacing:.14em;border-bottom:1px dashed var(--violet)}
@@ -86,14 +87,16 @@ a{color:var(--violet)}
       <span class="new mono" id="e-new" hidden>NEW RECORD</span>
       <span class="rank" id="e-rank"></span>
       <p id="e-detail"></p>
+      <p class="rkn mono" id="e-rk" hidden></p>
       <button class="btn" id="again" type="button">もう一度</button>
-      <div class="row"><a class="btn sub" id="share" href="#" target="_blank" rel="noopener">Xでポスト</a></div>
+      <div class="row"><a class="btn sub" href="rank.html">ランキング</a><a class="btn sub" id="share" href="#" target="_blank" rel="noopener">Xでポスト</a></div>
     </div>
   </div>
   <div class="evo" id="evo1"></div>
 </div>
-<p class="cr mono">Icons: <a href="licenses/tabler-icons-LICENSE.txt">Tabler Icons</a> (MIT License)</p>
+<p class="cr mono"><a href="rank.html">ランキング</a><br>Icons: <a href="licenses/tabler-icons-LICENSE.txt">Tabler Icons</a> (MIT License)</p>
 <script src="icons.js"></script>
+<script src="rank.js"></script>
 <script>window.ICONS.heart='<path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572" />';</script>
 <script>
 (function(){
@@ -270,6 +273,7 @@ function grade(){
 function finish(){
   over=true;running=false;
   var b=rd(),isNew=score>b&&score>0;if(isNew)wr(score);
+  if(window.RKR){(isNew?RKR.submit('gattai',score,0):RKR.get('gattai')).then(function(r){RKR.note($('e-rk'),r)}).catch(function(){})}
   $('e-sc').textContent=score;$('e-new').hidden=!isNew;$('e-rank').textContent=grade();
   $('e-detail').textContent='合体 '+merges+'回 ／ 最大 '+(top+1)+'段階'+(rd()>0?' ／ ベスト '+rd():'');
   $('share').href='https://twitter.com/intent/tweet?text='+encodeURIComponent('れーかの調合室で '+score+'点！（'+grade()+'）\n'+URL);
@@ -283,7 +287,8 @@ $('field').addEventListener('pointerup',function(e){if(!down)return;down=false;p
 $('field').addEventListener('pointercancel',function(){down=false});
 $('go').addEventListener('click',newGame);$('again').addEventListener('click',newGame);
 $('best-line').textContent=rd()>0?'ベスト '+rd()+'点':'';
-if(/[?&]debug/.test(location.search)){window.__g={cs:function(){return cs},drop:function(x){px=x;cool=0;drop()},st:function(){return {score:score,over:over,merges:merges,top:top}}}}
+if(/[?&]debug/.test(location.search)){window.__g={fin:function(){finish()},cs:function(){return cs},drop:function(x){px=x;cool=0;drop()},st:function(){return {score:score,over:over,merges:merges,top:top}}}}
+if(window.RKR)RKR.syncAll();
 fit();setHud();drawNx();requestAnimationFrame(loop);
 })();
 </script>

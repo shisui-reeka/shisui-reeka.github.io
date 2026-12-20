@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>れーか合体 | 偲睡れーか 研究ノート</title>
+<title>れーかの調合室 | 偲睡れーか 研究ノート</title>
 <meta name="description" content="偲睡れーかの公式サイト内ミニゲーム。同じものをくっつけて、進化させよう。">
 <meta name="theme-color" content="#eef1fa">
 <link rel="icon" href="icon.svg?v=4" type="image/svg+xml">
@@ -71,8 +71,8 @@ a{color:var(--violet)}
     <div class="combo mono" id="combo"></div>
 
     <div class="ov" id="ov-start">
-      <p class="en mono">MERGE EXPERIMENT</p>
-      <h1>れーか合体</h1>
+      <p class="en mono">COMPOUND ROOM</p>
+      <h1>れーかの調合室</h1>
       <img class="ch" src="img/chibi13.webp" alt="" width="72" height="96">
       <p>ゆびで動かして、はなして落とそう。<br><b>同じもの</b>がくっつくと、ひとつ大きく<b>進化</b>。<br>いちばん上の<b>れーか</b>を目指そう。<br>箱がいっぱいになったら おしまい。</p>
       <div class="evo" id="evo0" style="width:100%"></div>
@@ -94,13 +94,14 @@ a{color:var(--violet)}
 </div>
 <p class="cr mono">TEST版：ランキングはまだありません<br>Icons: <a href="licenses/tabler-icons-LICENSE.txt">Tabler Icons</a> (MIT License)</p>
 <script src="icons.js"></script>
+<script>window.ICONS.heart='<path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572" />';</script>
 <script>
 (function(){
 'use strict';
 var $=function(i){return document.getElementById(i)};
 var W=320,H=440,LINE=78,G=1500,REST=.05,DT=1/120,BK='reeka_gattai_best',URL='https://shisui-reeka.github.io/gattai.html';
 // 進化の順番（ちいさい → おおきい）。最後はれーかのミニキャラ
-var NAMES=['cross','bandage','pill','capsule-horizontal','vaccine-bottle','medicine-syrup','vaccine','stethoscope','first-aid-kit',null];
+var NAMES=['cross','bandage','pill','heart','vaccine-bottle','medicine-syrup','vaccine','stethoscope','first-aid-kit',null];
 var R=[14,18,23,28,34,40,47,55,64,76];
 var PTS=[0,2,4,7,11,16,24,36,55,100];
 var FILL=['#fff','#eef1fc','#e3e9fb','#e6defa','#ece0f7','#f7dcee','#ffd3ea','#ffc6e6','#ffe0ef','#fff'];
@@ -271,7 +272,7 @@ function finish(){
   var b=rd(),isNew=score>b&&score>0;if(isNew)wr(score);
   $('e-sc').textContent=score;$('e-new').hidden=!isNew;$('e-rank').textContent=grade();
   $('e-detail').textContent='合体 '+merges+'回 ／ 最大 '+(top+1)+'段階'+(rd()>0?' ／ ベスト '+rd():'');
-  $('share').href='https://twitter.com/intent/tweet?text='+encodeURIComponent('れーか合体で '+score+'点！（'+grade()+'）\n'+URL);
+  $('share').href='https://twitter.com/intent/tweet?text='+encodeURIComponent('れーかの調合室で '+score+'点！（'+grade()+'）\n'+URL);
   $('ov-end').hidden=false;setHud();
 }
 function pos(e){var r=cv.getBoundingClientRect();px=(e.clientX-r.left)/r.width*W}
